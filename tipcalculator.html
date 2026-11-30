@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lab 10</title>
+</head>
+<body>
+    <script>
+        let bill;
+        let valid = false;
+        let message = "Enter the total bill amount.";
+        do {
+            bill = Number(prompt(message));
+
+            if (bill === 0) {
+                message = "Enter a bill amount that is greater than zero.";
+            } else if (bill < 0) {
+                message = "No negative bill amounts. Enter a valid amount.";
+            } else if (isNaN(bill)) {
+                message = "Input is not a number. Enter a valid amount.";
+            } else {
+                valid = true;
+            }
+        } while (valid === false);
+
+        const tip = bill * 0.1;
+        const result = `For a bill of $${bill}, the tip should be $${tip}.`;
+        console.log(result);
+        document.write(result);
+    </script>
+</body>
+</html>
