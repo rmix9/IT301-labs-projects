@@ -3,9 +3,53 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Document</title>
+    <title>Student Dashboard</title>
 </head>
 <body>
-    
+    <h1>Welcome to the Student Dashboard</h1>
+    <h2 id="studentName"></h2>
+    <p>Grade: <span id="studentGrade"></span></p>
+
+    <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore-compat.js"></script>
+
+    <script>
+        const firebaseConfig = {
+                apiKey: "AIzaSyAam47g_DIWEIgkosOqkIsJmismj7bI8ho",
+                authDomain: "studentdatabase-8f894.firebaseapp.com",
+                projectId: "studentdatabase-8f894",
+                storageBucket: "studentdatabase-8f894.firebasestorage.app",
+                messagingSenderId: "1044872728073",
+                appId: "1:1044872728073:web:6d82a371290f4529c232d8"
+        };
+
+        // Connect to Firebase
+        firebase.initializeApp(firebaseConfig);
+
+        // Connect to Firestore
+        const auth = firebase.auth();
+        const db = firebase.firestore();
+
+        const gradeText = document.getElementById('gradeText');
+
+        auth.onAuthStateChanged(async function (user) {
+            if (user === null) {
+                window.location.href = "signin.html";
+                return;
+            }
+            try {
+                const snapshot = await db.collection('students').doc(user.uid).get();
+                if (snapshot.exists) {
+                    document.getElementById('studentName').textContent = snapshot.data().name;
+                    document.getElementById('studentGrade').textContent = snapshot.data().grade;
+                } else {
+                    console.log('Student record not found.');
+                }
+            } catch (error) {
+                console.error(error);
+            }
+        });
+    </script>
 </body>
 </html>
