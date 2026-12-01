@@ -30,7 +30,7 @@
             <script>
 
                 const firebaseConfig = {
-                    apiKey: "AIzaSyAam47g_DIWEIgkosOqkIsJmismj7bI8ho",
+                apiKey: "AIzaSyAam47g_DIWEIgkosOqkIsJmismj7bI8ho",
                 authDomain: "studentdatabase-8f894.firebaseapp.com",
                 projectId: "studentdatabase-8f894",
                 storageBucket: "studentdatabase-8f894.firebasestorage.app",
@@ -56,12 +56,18 @@
                 email.value.trim(), password.value
                 );
                 const uid = cred.user.uid;
-                console.table(cred);
+                const userDoc = await db.collection("users").doc(uid).get();
+                const role = userDoc.data().role;
+                    if (role === "faculty") {
+                        window.location.href = "faculty.html";
+                    } else {
+                        window.location.href = "student.html";
+                    }
             } catch (error) {
                     message.textContent = "Login failed. Please check your details";
             }
         })
-        </script>
+            </script>
     </form>
 </body>
 
