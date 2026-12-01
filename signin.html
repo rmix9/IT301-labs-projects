@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+</head>
+
+<body>
+    <form>
+        <label for="email">Email:</label>
+        <input type="email" id="email" required>
+
+        <br><br>
+
+        <label for="password">Password:</label>
+        <input type="password" id="password" required>
+
+        <br><br>
+
+        <button type="button" id="log">Login</button>
+
+        <p id="message"></p>
+
+        <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
+        <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore-compat.js"></script>
+        <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script>
+
+            <script>
+
+                const firebaseConfig = {
+                    apiKey: "AIzaSyAam47g_DIWEIgkosOqkIsJmismj7bI8ho",
+                authDomain: "studentdatabase-8f894.firebaseapp.com",
+                projectId: "studentdatabase-8f894",
+                storageBucket: "studentdatabase-8f894.firebasestorage.app",
+                messagingSenderId: "1044872728073",
+                appId: "1:1044872728073:web:6d82a371290f4529c232d8"
+        };
+
+                // Connect to Firebase
+                firebase.initializeApp(firebaseConfig);
+
+                // Connect to Firestore
+                const db = firebase.firestore();
+                const auth = firebase.auth();
+
+                const email = document.getElementById('email');
+                const password = document.getElementById('password');
+                const log = document.getElementById('log');
+                const message = document.getElementById('message');
+
+        log.addEventListener('click', async () => {
+            try {
+                const cred = await auth.signInWithEmailAndPassword(
+                email.value.trim(), password.value
+                );
+                const uid = cred.user.uid;
+                console.table(cred);
+            } catch (error) {
+                    message.textContent = "Login failed. Please check your details";
+            }
+        })
+        </script>
+    </form>
+</body>
+
+</html>
