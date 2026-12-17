@@ -23,6 +23,7 @@
     <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script>
 
     <script>
+        // Firebase configuration
         const firebaseConfig = {
         apiKey: "AIzaSyCwDQSzkaxXcCY20SSHxGmHtcI9V_-3Mmw",
         authDomain: "it301---final-project.firebaseapp.com",
@@ -35,11 +36,13 @@
         firebase.initializeApp(firebaseConfig);
         const auth = firebase.auth();
 
+        // Get login elements
         const email = document.getElementById('email');
         const password = document.getElementById('password');
         const loginBtn = document.getElementById('login-btn');
         const message = document.getElementById('message');
 
+        // Login event listener which authenticates the user and redirects to tasks-project2.html if successful
         loginBtn.addEventListener('click', async function() {
             try {
                 await auth.signInWithEmailAndPassword(email.value.trim(), password.value);
