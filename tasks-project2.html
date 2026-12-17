@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Task Manager - Tasks Page</title>
+    <link rel="stylesheet" href="styling-project2.css">
+</head>
+<body>
+    <header>
+        <h1>Student Task Manager</h1>
+        <button type="button" id="logout">Logout</button>
+    </header>
+    <main>
+        <h2>Add Task</h2>
+        <label for="task-name">Task Name:</label>
+        <input type="text" id="task-name">
+        <br><br>
+        <label for="course">Course:</label>
+        <input type="text" id="course">
+        <br><br>
+        <label for="due-date">Due Date:</label>
+        <input type="date" id="due-date">
+        <br><br>
+        <label for="priority">Priority:</label>
+        <select id="priority">
+            <option value="Low">Low</option>
+            <option value="Medium">Medium</option>
+            <option value="High">High</option>
+        </select>
+        <br><br>
+        <label for="status">Status:</label>
+        <select id="status">
+            <option value="Pending">Pending</option>
+            <option value="Completed">Completed</option>
+        </select>
+        <br><br>
+        <button type="button" id="add-task">Add Task</button>
+        <p id="message"></p>
+        <h2>Task List</h2>
+        <p id="total-tasks">Total Tasks: 0</p>
+        <p id="completed-tasks">Completed Tasks: 0</p>
+        <p id="pending-tasks">Pending Tasks: 0</p>
+        <h2>Tasks</h2>
+        <label for="search">Search Tasks:</label>
+        <input type="text" id="search">
+        <label for="filter">Filter by Status:</label>
+        <select id="filter">
+            <option value="All">All</option>
+            <option value="Pending">Pending</option>
+            <option value="Completed">Completed</option>
+        </select>
+        <div id="task-list"></div>
+
+        <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
+        <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore-compat.js"></script>
+        <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script>
+
+        <script>
+            // Firebase configuration
+            const firebaseConfig = {
+            apiKey: "AIzaSyCwDQSzkaxXcCY20SSHxGmHtcI9V_-3Mmw",
+            authDomain: "it301---final-project.firebaseapp.com",
+            projectId: "it301---final-project",            
+            storageBucket: "it301---final-project.firebasestorage.app",
+            messagingSenderId: "296505405843",
+            appId: "1:296505405843:web:89256414823f6d873d3866"
+            };
+
+            firebase.initializeApp(firebaseConfig);
+            const auth = firebase.auth();
+            const db = firebase.firestore();
+
+            auth.onAuthStateChanged(function(user) {
+                if (!user) {
+                    window.location.href = "index-project2.html";
+                } else {
+                    displayTasks();
+                }
+            });
+
+            // Get elements
+            const logoutBtn = document.getElementById('logout');
+            const taskname = document.getElementById('task-name');
+            const course = document.getElementById('course');
+            const duedate = document.getElementById('due-date');
+            const priority = document.getElementById('priority');
+            const status = document.getElementById('status');
+            const addtask = document.getElementById('add-task');
+            const message = document.getElementById('message');
+            const tasklist = document.getElementById('task-list');
+            const totaltasks = document.getElementById('total-tasks');
+            const completedtasks = document.getElementById('completed-tasks');
+            const pendingtasks = document.getElementById('pending-tasks');
+            const search = document.getElementById('search');
+            const filter = document.getElementById('filter');
+
+            let editTaskId = '';
+
+            logoutBtn.addEventListener('click', async function() {
+                await auth.signOut();
+            });
+
+            search.addEventListener('input', function() {
+                displayTasks();
+            });
+
+            filter.addEventListener('change', function() {
+                displayTasks();
+            });
+
+            // Add or update task
+            addtask.addEventListener('click', async function() {
+                if (!taskname.value || !course.value || !duedate.value) {
+                    message.textContent = "Please fill in all required fields.";
+                    return;
+                }
+                const user = auth.currentUser;
+                if (!user) {
+                    message.textContent = "User not authenticated.";
+                    return;
+                } try {
+                    if (editTaskId === '') {
+                        await db.collection('users').doc(user.uid).collection('tasks').add({
+                            taskname: taskname.value,
+                            course: course.value,
+                            duedate: duedate.value,
+                            priority: priority.value,
+                            status: status.value
+                        });
+                        message.textContent = "Task added successfully!";
+                } else {
+                    await db.collection('users').doc(user.uid).collection('tasks').doc(editTaskId).update({
+                        taskname: taskname.value,
+                        course: course.value,
+                        duedate: duedate.value,
+                        priority: priority.value,
+                        status: status.value
+                    });
+                message.textContent = "Task updated successfully!";
+                }
+                editTaskId = '';
+                addtask.textContent = 'Add Task';
+                taskname.value = '';
+                course.value = '';
+                duedate.value = '';
+                priority.value = 'Low';
+                status.value = 'Pending';
+                await displayTasks();
+            } catch (error) {
+                message.textContent = "Not able to save task. Please try again.";
+            }
+        });
+        // Display tasks
+        async function displayTasks() {
+            const user = auth.currentUser;
+            if (!user) {
+                return;
+            }
+            try {
+                const snapshot = await db.collection('users').doc(user.uid).collection('tasks').get();
+                tasklist.textContent = '';
+                let total = 0;
+                let completed = 0;
+                let pending = 0;
+                // Filter tasks based on certain criteria like search text and status filter
+                const searchText = search.value.toLowerCase();
+                snapshot.forEach(doc => {
+                    const task = doc.data();
+                    total++;
+                    if (task.status === 'Completed') {
+                        completed++;
+                    } else if (task.status === 'Pending') {
+                        pending++;
+                    }
+                    if (!task.taskname.toLowerCase().includes(searchText) && !task.course.toLowerCase().includes(searchText)) {
+                        return;
+                    }
+                    if (filter.value !== 'All' && task.status !== filter.value) {
+                        return;
+                    }
+                    const taskDiv = document.createElement('div');
+                    taskDiv.textContent = `Task: ${task.taskname}, Course: ${task.course}, Due Date: ${task.duedate}, Priority: ${task.priority}, Status: ${task.status}`;
+                    const deleteBtn = document.createElement('button');
+                    deleteBtn.textContent = 'Delete';
+                    deleteBtn.addEventListener('click', async function() {
+                        try {
+                            await db.collection('users').doc(user.uid).collection('tasks').doc(doc.id).delete();
+                            if (editTaskId === doc.id) {
+                                editTaskId = '';
+                                addtask.textContent = 'Add Task';
+                                taskname.value = '';
+                                course.value = '';
+                                duedate.value = '';
+                                priority.value = 'Low';
+                                status.value = 'Pending';
+                            }
+                            message.textContent = "Task deleted successfully!";
+                            await displayTasks();
+                        } catch (error) {
+                            message.textContent = "Not able to delete task. Please try again.";
+                        }
+                    });
+                    // Create edit button and make it functional
+                    const editBtn = document.createElement('button');
+                    editBtn.textContent = 'Edit';
+                    editBtn.addEventListener('click', function() {
+                        taskname.value = task.taskname;
+                        course.value = task.course;
+                        duedate.value = task.duedate;
+                        priority.value = task.priority;
+                        status.value = task.status;
+                        editTaskId = doc.id;
+                        addtask.textContent = 'Update Task';
+                    });
+                    taskDiv.appendChild(deleteBtn);
+                    taskDiv.appendChild(editBtn);
+                    tasklist.appendChild(taskDiv);
+                });
+                // List out total, completed, and pending tasks for the user
+                totaltasks.textContent = "Total Tasks: " + total;
+                completedtasks.textContent = "Completed Tasks: " + completed;
+                pendingtasks.textContent = "Pending Tasks: " + pending;
+            } catch (error) {
+                console.error("Error fetching tasks:", error);
+            }
+        }
+        </script>
+    </main>
+</body>
+</html>
