@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Task Manager - Login Page</title>
+    <link rel="stylesheet" href="styling-project2.css">
+</head>
+<body>
+    <h1>Student Task Manager</h1>
+    <h2>Login</h2>
+
+    <label for="email">Email:</label>
+    <input type="email" id="email">
+    <br><br>
+    <label for="password">Password:</label>
+    <input type="password" id="password">
+    <br><br>
+    <button type="button" id="login-btn">Login</button>
+    <p id="message"></p>
+
+    <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script>
+
+    <script>
+        const firebaseConfig = {
+        apiKey: "AIzaSyCwDQSzkaxXcCY20SSHxGmHtcI9V_-3Mmw",
+        authDomain: "it301---final-project.firebaseapp.com",
+        projectId: "it301---final-project",            
+        storageBucket: "it301---final-project.firebasestorage.app",
+        messagingSenderId: "296505405843",
+        appId: "1:296505405843:web:89256414823f6d873d3866"
+        };
+
+        firebase.initializeApp(firebaseConfig);
+        const auth = firebase.auth();
+
+        const email = document.getElementById('email');
+        const password = document.getElementById('password');
+        const loginBtn = document.getElementById('login-btn');
+        const message = document.getElementById('message');
+
+        loginBtn.addEventListener('click', async function() {
+            try {
+                await auth.signInWithEmailAndPassword(email.value.trim(), password.value);
+                window.location.href = "tasks-project2.html";
+            } catch (error) {
+                message.textContent = "Invalid email or password.";
+            }
+        });
+    </script>
+</body>
+</html>
